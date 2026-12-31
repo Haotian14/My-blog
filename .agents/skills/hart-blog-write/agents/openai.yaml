@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hart 中文写作"
+  short_description: "从具体问题出发核实资料，写成有实例、有判断的中文技术文章"
+  default_prompt: "用 $hart-blog-write 将选题写成一篇可以独立阅读的博客文章。"

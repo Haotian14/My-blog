@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hart 博客发布"
+  short_description: "检查每日文章和封面，避免重复发布并更新只读博客的静态索引"
+  default_prompt: "用 $hart-blog-publish 校对今日文章并更新 Hart 的只读博客。"
