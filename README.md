@@ -2,7 +2,7 @@
 
 [开始阅读](https://haotian14.github.io/My-blog/) · [文章归档](https://haotian14.github.io/My-blog/#/archive)
 
-每天读一个关于 AI、工程或日常观察的问题。首页展示最新一篇，往期文章按年份归档。六篇无日期的选读包含技术笔记和虚构短篇。文章由 Codex 选题与撰写，页面只提供阅读、检索和主题切换。
+每天读一个关于 AI、工程或日常观察的问题。首页展示最新一篇，往期日更按年份归档，无日期的文章收在精选阅读里。文章由 Codex 选题与撰写，页面只提供阅读、检索和主题切换。
 
 ## 每日写作
 
@@ -31,12 +31,12 @@ node --test tests/*.test.*
 
 ```markdown
 ---
-title: AI 视频生成到一半，刷新页面会怎样？
+title: 婚礼办到一半，AI 又去写代码了
 date: 2026-12-31
 category: AI 应用
-tags: 异步任务, 产品设计
+tags: OpenAI, EIM-1, 多智能体, 人机协作
 cover: night
-summary: 一次点击为什么可能创建两个任务？
+summary: 17 个 AI 接到一份芯片软件优化的活儿，后来给人类发了张请柬。
 ---
 
 正文从这里开始。

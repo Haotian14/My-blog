@@ -73,7 +73,7 @@ function startBlog() {
     page.innerHTML = `<section class="inner narrow">
       <h1>文章归档</h1><p class="lede">共 ${posts.length} 篇文章</p>
       ${years.map(year => `<section class="archive-group"><h2>${esc(year || '精选阅读')}</h2>
-        ${posts.filter(p => p.date.startsWith(year)).map(p => `<a href="${postLink(p)}">
+        ${posts.filter(p => p.date.slice(0, 4) === year).map(p => `<a href="${postLink(p)}">
           ${p.date ? `<time>${esc(p.date.slice(5).replace('-', '.'))}</time>` : '<small>选读</small>'}<strong>${esc(p.title)}</strong>
           <span>${esc(p.category)}</span></a>`).join('')}
       </section>`).join('')}

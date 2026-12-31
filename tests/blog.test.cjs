@@ -46,6 +46,27 @@ test('原始 HTML、脚本链接和属性中的特殊字符按文本处理', () 
   assert.match(html, /alt="&quot;&gt;&lt;svg&gt;"/)
 })
 
+test('按年归档和无日期选读合在一页时，每篇文章只出现一次', () => {
+  const posts = [
+    { id: 'today', date: '2026-12-31', title: '主文' },
+    { id: 'first', date: '', title: '选读甲' },
+    { id: 'second', date: '', title: '选读乙' }
+  ]
+  const page = {}
+  const stub = { querySelector: () => stub, setAttribute() {}, focus() {} }
+  const document = {
+    querySelector: selector => selector === '#page' ? page : stub,
+    querySelectorAll: () => [], getElementById: () => stub, addEventListener() {},
+    documentElement: { dataset: {} }
+  }
+  vm.runInNewContext(read('assets/app.js'), {
+    Markdown: md, UI: {}, location: { hash: '#/archive' }, navigator: { platform: '' },
+    document, window: { BLOG_POSTS: posts, addEventListener() {}, scrollTo() {} }
+  })
+  const links = [...page.innerHTML.matchAll(/href="#\/post\/([^"]+)"/g)].map(match => match[1])
+  assert.deepEqual(links, posts.map(post => post.id))
+})
+
 test('文章索引与源文件一致，所有封面和首页资源都存在', () => {
   const window = {}
   vm.runInNewContext(read('assets/posts.js'), { window })
