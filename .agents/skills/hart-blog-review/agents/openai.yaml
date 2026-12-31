@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hart 博客审稿"
+  short_description: "独立核对每日文稿的来源、事实、推理与中文表达，标出必改项"
+  default_prompt: "用 $hart-blog-review 只读检查这篇稿件，核对关键事实并指出值得修改的段落。"

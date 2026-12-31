@@ -40,8 +40,17 @@ for (const file of files) {
 
 posts.sort((a, b) => b.date.localeCompare(a.date))
 if (mode === '--status') {
-  console.log(JSON.stringify({ today, exists: dates.has(today),
-    recent: posts.slice(0, 20).map(({ id, title, summary, cover }) => ({ id, title, summary, cover }))
+  const daily = posts.filter(post => post.date).slice(0, 20)
+  // 首发选读始终参与查重，不占用日更的 20 个统计名额。
+  const recent = daily.concat(posts.filter(post => !post.date))
+  const categoryCounts = Object.create(null)
+  for (const { category } of daily) {
+    categoryCounts[category] = (categoryCounts[category] ?? 0) + 1
+  }
+  console.log(JSON.stringify({
+    today, exists: dates.has(today), categoryCounts,
+    recent: recent.map(({ id, date, title, category, tags, summary, cover }) =>
+      ({ id, date, title, category, tags, summary, cover }))
   }, null, 2))
 } else {
   if (mode === '--publish' && !dates.has(today)) throw new Error('缺少今日稿件 content/' + today + '.md')

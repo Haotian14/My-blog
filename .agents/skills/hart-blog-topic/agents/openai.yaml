@@ -1,4 +1,4 @@
 interface:
   display_name: "Hart 博客选题"
-  short_description: "结合近期兴趣和往期文章，选出一个值得深入阅读的新问题"
-  default_prompt: "用 $hart-blog-topic 给 Hart 的博客挑选一个今天值得读的问题。"
+  short_description: "汇集实时科技资讯，结合往期题材筛选问题并核对历史与竞品资料"
+  default_prompt: "用 $hart-blog-topic 基于实时线索挑选一个值得深入阅读的问题并查证。"

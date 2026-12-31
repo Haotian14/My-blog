@@ -1,14 +1,25 @@
 ---
 name: hart-blog-publish
-description: 核验 Hart 的只读博客每日稿件，生成文章索引，并在已获发布授权的任务中同步 Haotian14/My-blog 的 GitHub Pages。
+description: 核验 Hart 只读博客的日更状态，在已授权的发布任务中生成索引、提交、推送并验证 GitHub Pages。负责当日去重及中断后续发。
 ---
 
-# 发布每日一读
+# 准备与发布
 
-只有在用户请求发布或执行其已授权的日更任务时，才提交和推送。目标是 `https://github.com/Haotian14/My-blog.git` 的 `main` 分支，Pages 从仓库根目录发布。不要变更仓库设置。
+先读[写作流程](../../../WRITING.md)。仅在用户明确请求发布或执行已获授权的日更时操作远端。单项写作与演练不进入发布流程。只发布文章，禁止改站点、Skill、任务或仓库设置。
 
-1. 从 My-blog 根目录检查 `git status --short --branch`、分支及推送地址。运行 `git fetch origin main`。若工作区干净、仅落后，可执行 `git merge --ff-only origin/main`。有分叉、他人改动影响文章或索引、待提交的其他更改、非本次未推送提交时，保护原状并说明原因。不要强推、重置或带上其他文件。
-2. 运行 `node scripts/build-posts.mjs --status`。上海日期当天至多一篇。远端已有当日文章，检查已上线内容即可。已有本次日更的文件或提交，接着核对，不另建一篇。如果只有选题请求，不要自动发布。
-3. 校对标题、摘要、封面、事实、来源与隐私。只对本次稿件修正。运行 `node scripts/build-posts.mjs --publish` 和 `node --test tests/blog.test.cjs`。检查差异只包含本日文章及匹配的索引变化，没有让其他未发布文件进入索引。
-4. 指定两个路径 `content/YYYY-MM-DD.md` 和 `assets/posts.js` 暂存、检查并提交，提交身份使用 `Haotian14 <104250153+Haotian14@users.noreply.github.com>` 的 GitHub 隐私地址，使用 git -c 参数即可。只向 `git push origin HEAD:main` 推送。超时先核实远端 SHA 和文章，勿重复提交。
-5. 检查远端 main、Pages 构建及 `https://haotian14.github.io/My-blog/assets/posts.js` 最新一项与本次文章一致。优先用 `node scripts/check-live.mjs`，发布尚在构建时最多等待约三分钟。不给未验证的上线结果报成功。返回标题、阅读链接和实际发布状态，若受阻，保留稿件及已完成步骤。
+## 开始时先核对
+
+1. 在 My-blog 根目录检查 `git status --short --branch`、当前分支及 `git remote get-url --push origin`。发布目标只限 `https://github.com/Haotian14/My-blog.git` 的 main。运行 `git fetch origin main`，核对 HEAD 与 origin/main。干净且仅落后时可用 `git merge --ff-only origin/main`。分叉、存有无关待提交或未推送的变更、文章或索引有不明改动时保留原状并报告。
+2. 运行 `node scripts/build-posts.mjs --status` 取上海日期，下文的 `D` 用该日期替换。对照远端 `content/D.md`。已发布就验证线上结果后结束，不再写第二篇。若远端已有稿件但线上未更新，只查部署。若已有本次的未推送提交，先核对其差异，后续从推送恢复。仅当能确认遗留稿件来自本次日更时才接着审稿。归属不明时停止，不覆盖。
+3. 缺稿时按流程依次执行选题调研、写作、独立审稿。完成后返回下节。遇到时间跨日重新核对状态，不将旧稿换日期补发。
+
+## 只提交本次定稿
+
+1. 复查日期、远端、文件状态和审稿结果。新稿以独占方式从临时目录复制到 `content/D.md`（如 Node 的 `copyFileSync` 配合 `constants.COPYFILE_EXCL`）。文件已存在时先确认归属。若是本次日更留下的文件且与审定稿逐字一致，跳过复制，接续生成索引。否则保留两个版本并报告差异，不覆盖原稿。
+2. 执行 `node scripts/build-posts.mjs --publish` 和 `node --test tests/*.test.*`。检查索引只新增本次文章。校验失败保留文件并报告，不推送。
+3. 用 `git add -- content/D.md assets/posts.js` 暂存两个实际路径，核查 `git diff --cached --name-only`、`git diff --cached --check` 及完整暂存差异。仅这两个文件且无私密内容才可提交。使用 `git -c user.name=Haotian14 -c user.email=104250153+Haotian14@users.noreply.github.com commit` 配合标题，保持用户全局配置不变。
+4. 只用 `git push origin HEAD:main`，禁止强推或重置。超时先比对远端 SHA 和文章，避免重复提交。推送被拒绝时保留现场，报告分歧。
+
+## 验收
+
+核对远端 main 与本次提交，运行 `node scripts/check-live.mjs`。它对照公开站点的首页及文章索引，最多等待约三分钟。内容一致才返回已上线及直达链接。未通过时检查 Pages 构建状态，明确区分本地成稿、已提交、已推送和线上已验证。

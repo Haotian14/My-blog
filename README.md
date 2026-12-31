@@ -6,15 +6,16 @@
 
 ## 每日写作
 
-仓库内的三个 Codex 技能共同维护文章。
+日更入口是 [WRITING.md](WRITING.md)。本机 Codex 每天北京时间 08:00 读取这份流程，先核对当天状态，再按需执行下面四个项目技能。想调整选题方向、比例或审稿标准，可以直接修改流程和对应技能。
 
 | 技能 | 负责内容 |
 | --- | --- |
-| [hart-blog-topic](.agents/skills/hart-blog-topic/SKILL.md) | 查看近期题材，从不同角度寻找值得讲清的问题 |
-| [hart-blog-write](.agents/skills/hart-blog-write/SKILL.md) | 查证来源，撰写原创中文稿，检查叙事和事实 |
-| [hart-blog-publish](.agents/skills/hart-blog-publish/SKILL.md) | 去重、生成索引、测试并在获授权后发布到 GitHub Pages |
+| [hart-blog-topic](.agents/skills/hart-blog-topic/SKILL.md) | 采集五路公开线索，结合往期选题，追溯原始资料并对比替代方案 |
+| [hart-blog-write](.agents/skills/hart-blog-write/SKILL.md) | 将研究材料写成一篇有案例、有判断的中文稿 |
+| [hart-blog-review](.agents/skills/hart-blog-review/SKILL.md) | 运行中文检查、独立审稿，复核事实与隐私 |
+| [hart-blog-publish](.agents/skills/hart-blog-publish/SKILL.md) | 查重、生成索引、测试并在获授权后发布，核对 GitHub Pages |
 
-写作方法参考了数字生命卡兹克的 [khazix-writer](https://github.com/KKKKhazix/khazix-skills/tree/main/khazix-writer)。本文库使用独立编写的规则。调度由本机 Codex 负责，GitHub Pages 负责静态托管。仅克隆仓库不会启动定时任务。
+项目使用了数字生命卡兹克公开的 AIHOT、hv-analysis、khazix-writer 和 human-writing 材料，见[固定版本和许可证](vendor/README.md)。可单独运行 `node scripts/collect-news.mjs` 读取资讯线索。脚本不写文章、不推送。独立评审复用本机的 agent-cast。仅克隆仓库不会启动定时任务。
 
 ## 本地阅读与检查
 
@@ -23,10 +24,10 @@
 ```sh
 node scripts/build-posts.mjs --status
 node scripts/build-posts.mjs
-node --test tests/blog.test.cjs
+node --test tests/*.test.*
 ```
 
-日更文件名为 `content/YYYY-MM-DD.md`。日期按北京时间计算，与文件名一致。文件头示例如下。
+日更文件名为 `content/YYYY-MM-DD.md`。日期按北京时间计算，与文件名一致。文件头按以下示例填写。
 
 ```markdown
 ---
