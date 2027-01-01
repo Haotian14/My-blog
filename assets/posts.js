@@ -1,6 +1,21 @@
 // 由 scripts/build-posts.mjs 生成。请修改 content/ 中的 Markdown 源文件。
 window.BLOG_POSTS = [
   {
+    "id": "2027-01-01",
+    "title": "两年各打卡 365 天，合起来怎么只有 727 天？",
+    "date": "2027-01-01",
+    "category": "全栈工程",
+    "tags": [
+      "Java",
+      "日期格式",
+      "周历",
+      "测试"
+    ],
+    "cover": "walk",
+    "summary": "用 Java 模拟每天跑步打卡，两个元旦撞在了一起。换个地区设置，730 天全记上了，写错的日期反倒更多。",
+    "body": "假如你去年只跑过一次步，就在元旦。今天是 2027 年 1 月 1 日，你下决心重新开始，跑完第一趟，打卡程序说今天已经打过卡了。\n\n去年要是连那一次都没跑，今年倒能打卡成功。\n\n我用 Java 8 模拟每天跑步打卡。程序把日期写成字符串，往集合里放。如果这串字符已经在里面了，就算重复打卡。这样早晚各跑一次，也只算一天。\n\n拿 2026 年全年的日期去试，数出 365 天。换个空集合，单跑 2027 年，也是 365 天。\n\n把两年连起来跑，727 天。\n\n## 哪三天没算上\n\n这是重复的三笔。左边是打卡日，右边是程序拿去查重的日期，末尾是去重后的天数。\n\n```text\n2027-01-01 -> 2026-01-01\n2027-01-02 -> 2026-01-02\n2027-01-03 -> 2026-01-03\n727\n```\n\n到了 1 月 4 日，程序又写对了。这天是星期一。\n\n代码存成 `Runs.java`，用 `javac Runs.java` 编译，再跑 `java Runs`。我用的是 Corretto 8u514。\n\n```java\nimport java.time.LocalDate;\nimport java.time.format.DateTimeFormatter;\nimport java.util.*;\n\nclass Runs {\n    public static void main(String[] args) {\n        DateTimeFormatter f =\n            DateTimeFormatter.ofPattern(\"YYYY-MM-dd\", Locale.UK);\n        Set<String> days = new HashSet<>();\n        LocalDate d = LocalDate.of(2026, 1, 1);\n        while (d.getYear() <= 2027) {\n            String key = d.format(f);\n            if (!days.add(key)) System.out.println(d + \" -> \" + key);\n            d = d.plusDays(1);\n        }\n        System.out.println(days.size());\n    }\n}\n```\n\n翻开 [Java 的格式符表](https://docs.oracle.com/javase/8/docs/api/java/time/format/DateTimeFormatter.html)，大写的 `Y` 问的是，这一天所在的那一周算哪一年的？\n\n假如你每周跑三次，周一、周三各跑了一趟，周五刚好是元旦。算这周跑了几次，去年那两趟也得算进去。\n\n实测英国设置 `Locale.UK` 跟 [ISO 周历](https://docs.oracle.com/javase/8/docs/api/java/time/temporal/WeekFields.html)一致。每周从星期一算起，跨年那周至少得有四天落在新年，才算新年的第一周。\n\n从 2026 年 12 月 28 日数到 2027 年 1 月 3 日，去年占了四天，今年只有三天。用 `ISO_WEEK_DATE` 写，元旦是 `2026-W53-5`，也就是 2026 年第 53 周的星期五。\n\n偏偏我写了 `YYYY-MM-dd`。前半截取了整周所属的 2026 年，后半截照抄日历上的 1 月 1 日，拼出来正好是去年的元旦。\n\n## 为什么在开发机上试不出来\n\n2020 年 12 月 29 日，英国政府支付平台 GOV.UK Pay 有项自动测试发现，新建 API 密钥的创建年份显示成了 2021。开发者在线上试了一次，结果一样。\n\n他在自己电脑上试了同一天、同一种格式，年份却是对的。\n\n我翻了团队的[故障复盘](https://technology.blog.gov.uk/2021/03/24/how-we-fixed-a-strange-week-year-bug/)。他们调用 `ofPattern` 时没传地区，Java 就按默认地区来格式化。开发机用英国英语，线上容器用美国英语。[周的划分](https://docs.oracle.com/javase/8/docs/api/java/time/format/DateTimeFormatterBuilder.html#appendPattern-java.lang.String-)也跟着变了。\n\n团队把[格式里的 YYYY 改成了 yyyy](https://github.com/govuk-pay/pay-publicauth/pull/527/files)。小写的 `y` 取纪元内的年份，这一天就老老实实显示 2020 了。\n\n我把打卡程序换成 `Locale.US`。这回每周从星期日算起，含有 1 月 1 日的那周就算新年的第一周。下面是跨年这两天各自的 `key`。\n\n| 输入日期 | 英国设置 | 美国设置 |\n| --- | --- | --- |\n| 2026-12-31 | 2026-12-31 | 2027-12-31 |\n| 2027-01-01 | 2026-01-01 | 2027-01-01 |\n\n用美国设置跑完这两年，一次重复都没报，整整 730 天。\n\n在循环里把 `key` 当普通年月日读回来，`LocalDate.parse(key).equals(d)` 还成立吗？\n\n有 11 天不成立。2026 年末的五天记到了 2027 年，碰巧 2027 年末的六天又挪去了 2028 年，给前一年腾出了位置。\n\n我把循环多跑了一年。到了 2028 年 12 月 26 日，程序开始报重复，连报五天。\n\n## 去年元旦没跑的人呢\n\n回到英国设置。去年元旦没跑，集合里就空着 `2026-01-01`，今年这次能打卡成功。按存下来的日期去画日历，亮的是去年那格。\n\n单跑 2027 年时，前三天全记到了去年，彼此没重样。难怪能数出 365 天。\n\n我会直接把 [LocalDate](https://docs.oracle.com/javase/8/docs/api/java/time/LocalDate.html) 存进集合。要把日期写成字符串，就用 `DateTimeFormatter.ISO_LOCAL_DATE`。换上它重跑一遍，730 个日期逐个读回来，都跟输入的那一天相同。\n\n给打卡功能补测试，我会拿 2026 年 12 月 31 日和 2027 年 1 月 1 日，在英美两种设置下各试一遍。每笔都读回来，核对年月日。元旦那笔再交一次，应该报重复。\n\n再换个新账号，只打一次元旦的卡。看到今年的格子亮了，往前翻一年。\n\n**去年的元旦应该是空的。**"
+  },
+  {
     "id": "2026-12-31",
     "title": "婚礼办到一半，AI 又去写代码了",
     "date": "2026-12-31",
